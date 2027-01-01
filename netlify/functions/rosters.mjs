@@ -74,10 +74,10 @@ const page = (body, status = 200) => new Response(`<!DOCTYPE html>
   },
 });
 
-const signIn = wrong => page(!ready()
+const signIn = problem => page(!ready()
   ? '<p class="off">The rosters aren\'t set up yet. Please check back soon.</p>'
   : `<form class="signin" method="post" action="/roster-login">
-${wrong ? '<p class="warn" role="alert" style="margin:0 0 14px">That password isn\'t right. Try again.</p>' : ''}
+${problem ? `<p class="warn" role="alert" style="margin:0 0 14px">${problem}</p>` : ''}
 <label for="p">Trainer password</label>
 <input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="off" required autofocus>
 <button>Open rosters</button></form>`);
@@ -99,7 +99,9 @@ const text = (t, status) => new Response(t, { status, headers: { ...HEADERS, 'Co
 export default async req => {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, ''), role = currentRole(req);
 
-  if (path === '/rosters' && req.method === 'GET') return role ? list(role) : signIn(url.searchParams.has('wrong'));
+  if (path === '/rosters' && req.method === 'GET') return role ? list(role) : signIn(
+    url.searchParams.has('wait') ? 'Too many wrong passwords. Wait 15 minutes, then try again.'
+      : url.searchParams.has('wrong') && "That password isn't right. Try again.");
   if (path === '/rosters/signout' && req.method === 'POST') return redirect('/rosters', clearCookie());
 
   const team = TEAMS.find(([id]) => path === '/rosters/pdf/' + id);
