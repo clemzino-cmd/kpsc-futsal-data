@@ -45,7 +45,7 @@ const SCRIPT = `document.querySelectorAll('.manage').forEach(f=>{
     if(file.size>${MAX})return say('That PDF is over 4 MB. Save a smaller copy and try again.');
     send('PUT',file)});
   const rm=f.querySelector('[data-remove]');
-  if(rm)rm.addEventListener('click',()=>{if(rm.dataset.sure)return send('DELETE');rm.dataset.sure=1;rm.textContent='Press again to remove'});
+  if(rm)rm.addEventListener('click',()=>{if(rm.dataset.sure)return send('DELETE');rm.dataset.sure=1;rm.textContent='Press Again to Remove'});
 });`;
 // Runs with the page, so the buttons can't be pressed before it has loaded.
 const SCRIPT_HASH = 'sha256-' + createHash('sha256').update(SCRIPT).digest('base64');
@@ -62,7 +62,7 @@ const page = (body, status = 200) => new Response(`<!DOCTYPE html>
 <style>${CSS}</style>
 </head>
 <body>
-<header><div class="hd"><img src="/trainers/crest.png" width="76" height="72" alt="Kings Park Soccer Club"><div><h1>Team Rosters</h1><p>For KPSC trainers only</p></div></div></header>
+<header><div class="hd"><img src="/trainers/crest.png" width="76" height="72" alt="Kings Park Soccer Club"><div><h1>Team Rosters</h1><p>For KPSC Trainers Only</p></div></div></header>
 <main>${body}</main>
 </body>
 </html>`, {
@@ -78,20 +78,20 @@ const signIn = problem => page(!ready()
   ? '<p class="off">The rosters aren\'t set up yet. Please check back soon.</p>'
   : `<form class="signin" method="post" action="/roster-login">
 ${problem ? `<p class="warn" role="alert" style="margin:0 0 14px">${problem}</p>` : ''}
-<label for="p">Trainer password</label>
+<label for="p">Trainer Password</label>
 <input id="p" name="password" type="password" autocomplete="current-password" autocapitalize="off" required autofocus>
-<button>Open rosters</button></form>`);
+<button>Open Rosters</button></form>`);
 
 const list = async role => {
   const s = store(), edit = role === 'manager';
   const info = await Promise.all(TEAMS.map(([id]) => s.getMetadata(id)));
   const rows = TEAMS.map(([id, name], i) => {
     const on = info[i] && new Date(info[i].metadata.added);
-    return `<div class="r"><div><b>${name}</b><div class="w">${on ? 'Updated ' + on.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) : 'No roster added yet'}</div></div>${on ? `<a class="open" href="/rosters/pdf/${id}" target="_blank" rel="noopener" aria-label="Open roster, ${name}">Open PDF</a>` : '<span></span>'}${edit
+    return `<div class="r"><div><b>${name}</b><div class="w">${on ? 'Updated ' + on.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) : 'No Roster Added Yet'}</div></div>${on ? `<a class="open" href="/rosters/pdf/${id}" target="_blank" rel="noopener" aria-label="Open roster, ${name}">Open PDF</a>` : '<span></span>'}${edit
       ? `<form class="manage" data-team="${id}"><input type="file" accept="application/pdf,.pdf" aria-label="Roster PDF for ${name}" required><button>${on ? 'Replace' : 'Add'}</button>${on ? '<button type="button" class="plain" data-remove>Remove</button>' : ''}<span class="w" role="status"></span></form>` : ''}</div>`;
   }).join('');
   return page(`${edit ? '<p class="off">You\'re signed in as the manager. Choose a PDF for a team, then press Add. Trainers see only the Open PDF buttons.</p>' : ''}${rows}
-<form class="out" method="post" action="/rosters/signout"><button class="plain">Sign out on this device</button></form>${edit ? '<script>' + SCRIPT + '</script>' : ''}`);
+<form class="out" method="post" action="/rosters/signout"><button class="plain">Sign Out on This Device</button></form>${edit ? '<script>' + SCRIPT + '</script>' : ''}`);
 };
 
 const text = (t, status) => new Response(t, { status, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
