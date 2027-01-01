@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Anthony's weekend</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#110d0f);--ink:light-dark(#17121a,#f2eef0);--mute:light-dark(#625a66,#a79ea6);
+--line:light-dark(#e3dade,#332a2f);--card:light-dark(#f7f2f4,#1c1619);--link:light-dark(#6b1d30,#f0a6b6);
+--mar:#6b1d30;--gold:#e2a72e;--warn:light-dark(#fff3d1,#3a2c0c);--free:light-dark(#0a6b47,#3fd69a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+a{color:var(--link)}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:linear-gradient(90deg,#6b1d30,#0d1a44);color:#fff;padding:22px 16px}
+header div,main,footer{max-width:680px;margin:0 auto}
+header h1{font-size:32px;font-weight:800}
+header p{margin-top:4px;opacity:.9}
+main{padding:24px 16px 32px}
+.day{font-size:24px;font-weight:800}
+.sum{color:var(--mute);margin:4px 0 14px}
+.off{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0 28px}
+.stop{background:var(--mar);color:#fff;border-radius:18px;padding:16px}
+.stop .top{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.stop h3{font-size:19px}
+.addr{font-size:14px;opacity:.85;margin-top:3px}
+.btn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--gold);color:#2a1a00;font-weight:700;font-size:15px;text-decoration:none}
+.g{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;border-top:1px solid #ffffff38;padding-top:12px;margin-top:12px}
+.g .t{font:800 21px/1.25 Archivo,sans-serif;white-space:nowrap}
+.g .n{font-weight:700;font-size:17px;line-height:1.3}
+.g .o{font-size:15px;opacity:.9}
+.gap{padding:10px 16px;font-size:15px;color:var(--mute);border-left:3px dotted var(--mute);margin:6px 0 6px 20px}
+.stop .gap{color:#fff;opacity:.85;border-color:#ffffff90;margin:12px 0 0;padding:2px 12px}
+.tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.3;padding:3px 8px;border-radius:6px;background:var(--gold);color:#2a1a00;margin-top:4px}
+.others{margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
+.others h2{font-size:21px}
+.others h3{font-size:16px;margin:22px 0 4px}
+.r{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.r .t{font-weight:600}
+.r .w{font-size:14px;color:var(--mute)}
+.r .who{text-align:right;font-weight:600}
+.r .free{font-size:13px;font-weight:600;color:var(--free)}
+.r .busy{font-size:13px;font-weight:400;color:var(--mute)}
+.warn{background:var(--warn);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header><div><h1>Anthony's weekend</h1><p id="range"></p></div></header>
+<main>
+  <div id="mine"></div>
+  <section class="others">
+    <h2>Other trainers, if coverage is needed</h2>
+    <p class="sum">"You're free" means you have no game at that time. It doesn't count travel.</p>
+    <div id="others"></div>
+  </section>
+</main>
+<footer>Trainer assignments are from the Dec 31 schedule. End times assume one-hour games. <span id="fresh"></span></footer>
+<script>
+{
+// To reuse this page for another trainer or weekend: change ME, DAYS and PLAN.
+const ME='Anthony';
+const DAYS=['2027-01-02','2027-01-03'];
+// Trainers with nothing assigned this weekend.
+const IDLE=['David'];
+// v: key in VEN, c: court. us/opp: league team names, used to pick up time, gym and score changes from the hourly league copy.
+// Rows without us/opp are not in that copy and stay as typed here.
+const PLAN=[
+ {d:0,t:'14:00',end:'19:00',who:null,name:'YESA Training',v:'PETER',note:"No trainer is listed. If it's Danilo, it overlaps his 6:00 PM game."},
+ {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL'},
+ {d:0,t:'20:00',who:'Danilo',name:'YESA GU12',us:'YESA GU12',opp:'Long Island Futsal Academy GU12',v:'OAKDALE MIDDLE SCHOOL'},
+ {d:1,t:'08:00',who:'Danilo',name:'Spirit 2014 U13',us:'KPSC Futsal Spirit',opp:'YESA GU13',v:'NEWFIELD HS',c:'New Gym',note:'Danilo is listed for both teams in this game.'},
+ {d:1,t:'09:00',who:'Anthony',name:'Spirit 2019 U8 White',us:'KPSC Futsal Spirit White GU8',opp:'Sachem Slammers Academy GU8',v:'NEWFIELD HS',c:'Upper Gym'},
+ {d:1,t:'10:00',who:'Anthony',name:'Spirit 2019 U8 Maroon',us:'KPSC Futsal Spirit Maroon GU8',opp:'Susa Carolina GU8',v:'NEWFIELD HS',c:'Upper Gym'},
+ {d:1,t:'13:00',who:'Danilo',name:'United 2015 U12 White',us:'KPSC Futsal United White BU12',opp:'Brentwood SC Green BU12',v:'OAKDALE MIDDLE SCHOOL'},
+ {d:1,t:'13:00',who:'Anthony',name:'Spirit 2017 U10 Maroon',us:'KPSC Futsal Spirit Maroon GU10',opp:'Court Queens 2 GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
+ {d:1,t:'15:00',who:'Danilo',name:'United 2020/2021 U7',us:'KPSC Futsal United BU7',opp:'West Islip Futsal BU7',v:'NEWFIELD HS',c:'Upper Gym',note:'Ends at 4:00, when his next game starts at Selden.'},
+ {d:1,t:'15:00',who:'Anthony',name:'Spirit 2017 U10 Maroon',us:'KPSC Futsal Spirit Maroon GU10',opp:'Baymen Ripcurl GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
+ {d:1,t:'16:00',who:'Anthony',name:'Spirit 2017 U10 White',us:'KPSC Futsal Spirit White GU10',opp:'FC South Bay I GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
+ {d:1,t:'16:00',who:'Danilo',name:'United 2017/2018 U9',us:'KPSC Futsal United BU9',opp:'Sachem Team #3 BU9',v:'SELDEN MIDDLE SCHOOL',note:"Conflict: ends at 5:00, when his YESA game starts at Ronkonkoma, 15 to 20 minutes away."},
+ {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',vs:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:"Conflict: he's at Selden until 5:00."},
+ {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',vs:'Soundbeach Arsenal',v:'CONNETQUOT',c:'New Gym',note:'Straight after the 5:00 game. He would arrive around 6:10.'},
+ {d:1,t:'18:30',who:'Anthony',name:'United 2015/2016 U12',us:'KPSC Futsal United BU12',opp:'Atlantic United SC Revolution 1 BU12',v:'OUR SAVIOR SCHOOL'}];
+const VEN={
+ 'NEWFIELD HS':['Newfield High School','145 Marshall Dr, Selden NY 11784'],
+ 'RONKONKOMA MIDDLE SCHOOL':['Ronkonkoma Middle School','501 Peconic St, Ronkonkoma NY 11779'],
+ 'OAKDALE MIDDLE SCHOOL':['Oakdale-Bohemia Middle School','60 Oakdale-Bohemia Rd, Oakdale NY 11769'],
+ 'OUR SAVIOR SCHOOL':['Our Savior New American School','140 Mark Tree Rd, Centereach NY 11720'],
+ 'SELDEN MIDDLE SCHOOL':['Selden Middle School','22 Jefferson Ave, Centereach NY 11720'],
+ 'CONNETQUOT':['Connetquot High School',''],
+ 'PETER':["St. Peter's-by-the-Sea",'']};
+const LIVE='https://raw.githubusercontent.com/clemzino-cmd/kpsc-futsal-data/main/data.json';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const at=(d,t)=>new Date(d+'T'+t+':00');
+const tm=x=>x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const day=(d,o)=>at(d,'12:00').toLocaleDateString('en-US',o);
+const long={weekday:'long',month:'long',day:'numeric'};
+const dir=a=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a);
+const cap=s=>s.trim().toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
+const HOUR=36e5;
+let live=null;
+
+// Merge the typed plan with the league's current time, gym and score.
+function rows(){
+  const all=live?Object.values(live.div).flatMap(x=>x.games):[];
+  return PLAN.map(p=>{
+    const r={...p,date:DAYS[p.d],place:VEN[p.v][0],addr:VEN[p.v][1],court:p.c||'',vs:p.opp||p.vs||'',flags:[]};
+    if(live&&p.us){
+      const pair=all.filter(g=>(g[2]===p.us&&g[3]===p.opp)||(g[3]===p.us&&g[2]===p.opp));
+      const g=pair.find(g=>g[0]===r.date)||pair.find(g=>DAYS.includes(g[0]));
+      if(!g)r.flags.push('No longer on the league schedule. Check with Danilo');
+      else{
+        if(g[0]!==r.date||g[1]!==r.t){r.flags.push('Time changed by the league, was '+tm(at(r.date,r.t)));r.date=g[0];r.t=g[1]}
+        const k=Object.keys(VEN).find(k=>g[4].startsWith(k)),court=k?cap(g[4].slice(k.length)):'';
+        if(k!==p.v||court!==r.court){r.flags.push('Gym changed by the league');r.place=k?VEN[k][0]:cap(g[4]);r.addr=k?VEN[k][1]:'';r.court=court}
+        if(g[5]!=null&&g[6]!=null)r.score=g[2]===p.us?g[5]+'–'+g[6]:g[6]+'–'+g[5];
+      }
+    }
+    r.s=at(r.date,r.t);r.e=p.end?at(r.date,p.end):new Date(+r.s+HOUR);
+    return r}).sort((a,b)=>a.s-b.s);
+}
+const flags=r=>r.flags.map(f=>`<div><span class="tag">${esc(f)}</span></div>`).join('');
+const loc=r=>r.place+(r.court?', '+r.court:'');
+const gap=(a,b)=>`<div class="gap">Free ${tm(a.e)} to ${tm(b.s)}</div>`;
+
+function draw(){
+  const R=rows(),mine=R.filter(r=>r.who===ME),now=Date.now(),next=mine.find(r=>r.e>now);
+  document.getElementById('range').textContent=DAYS.map(d=>day(d,{weekday:'long',month:'short',day:'numeric'})).join(' and ');
+  document.getElementById('mine').innerHTML=DAYS.map(d=>{
+    const gs=mine.filter(r=>r.date===d),head=`<h2 class="day">${day(d,long)}</h2>`;
+    if(!gs.length)return head+'<p class="off">No games for you.</p>';
+    const stops=[];
+    for(const g of gs){const s=stops[stops.length-1];s&&loc(s[0])===loc(g)?s.push(g):stops.push([g])}
+    return head+`<p class="sum">${gs.length} ${gs.length===1?'game':'games'} at ${stops.length} ${stops.length===1?'gym':'gyms'}, ${tm(gs[0].s)} to about ${tm(gs[gs.length-1].e)}</p>`+
+    stops.map((s,i)=>{const prev=i&&stops[i-1][stops[i-1].length-1],f=s[0];
+      return (prev&&f.s>prev.e?gap(prev,f):prev?'<div class="gap">No break before the next gym</div>':'')+
+      `<div class="stop"><div class="top"><div><h3>${esc(loc(f))}</h3><p class="addr">${esc(f.addr)}</p></div>${f.addr?`<a class="btn" href="${esc(dir(f.addr))}" aria-label="Directions to ${esc(f.place)}">Directions</a>`:''}</div>`+
+      s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}</div><div><div class="n">${esc(g.name)}</div><div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>${g===next?`<span class="tag">${g.s<=now?'On now':'Up next'}</span>`:''}${flags(g)}</div></div>`).join('')+'</div>'}).join('')}).join('');
+  document.getElementById('others').innerHTML=DAYS.map(d=>`<h3>${day(d,long)}</h3>`+R.filter(r=>r.who!==ME&&r.date===d).map(r=>{
+    const busy=mine.some(m=>m.s<r.e&&m.e>r.s);
+    return `<div class="r"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div></div></div>`}).join('')).join('')+
+    IDLE.map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
+  document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'. YESA training, GU11 and GU14 are not checked against the league.':"Couldn't check the league for changes just now.";
+}
+async function refresh(){
+  try{const r=await fetch(LIVE,{cache:'no-cache'});if(!r.ok)return;const d=await r.json();
+    const gs=Object.values(d.div).flatMap(x=>x.games);
+    if(isNaN(Date.parse(d.checked))||!gs.length||!gs.every(g=>/^\d{4}-\d\d-\d\d$/.test(g[0])&&/^\d\d:\d\d$/.test(g[1])&&typeof g[4]==='string'))return;
+    live=d}catch(e){}
+  draw();
+}
+draw();refresh();setInterval(refresh,6e5);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+}
+</script>
+</body>
+</html>
