@@ -75,8 +75,10 @@ const ME='Anthony';
 const DAYS=['2027-01-02','2027-01-03'];
 // Trainers with nothing assigned this weekend.
 const IDLE=['David'];
+const YESA_TRAINER='Danilo';
 // v: key in VEN, c: court. us/opp: league team names, used to pick up time, gym and score changes from the hourly league copy.
-// Rows without us/opp are not in that copy and stay as typed here.
+// Rows without us/opp (YESA Training) are not league games and stay as typed here.
+// YESA league games on DAYS that are missing from PLAN are added by themselves, under YESA_TRAINER.
 const PLAN=[
  {d:0,t:'14:00',end:'19:00',who:null,name:'YESA Training',v:'PETER',note:"No trainer is listed. If it's Danilo, it overlaps his 6:00 PM game."},
  {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL'},
@@ -90,8 +92,8 @@ const PLAN=[
  {d:1,t:'15:00',who:'Anthony',name:'Spirit 2017 U10 Maroon',us:'KPSC Futsal Spirit Maroon GU10',opp:'Baymen Ripcurl GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
  {d:1,t:'16:00',who:'Anthony',name:'Spirit 2017 U10 White',us:'KPSC Futsal Spirit White GU10',opp:'FC South Bay I GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
  {d:1,t:'16:00',who:'Danilo',name:'United 2017/2018 U9',us:'KPSC Futsal United BU9',opp:'Sachem Team #3 BU9',v:'SELDEN MIDDLE SCHOOL',note:"Conflict: ends at 5:00, when his YESA game starts at Ronkonkoma, 15 to 20 minutes away."},
- {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',vs:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:"Conflict: he's at Selden until 5:00."},
- {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',vs:'Soundbeach Arsenal',v:'CONNETQUOT',c:'New Gym',note:'Straight after the 5:00 game. He would arrive around 6:10.'},
+ {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',us:'YESA GU11',opp:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:"Conflict: he's at Selden until 5:00."},
+ {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',us:'YESA GU14',opp:'Sound Beach Arsenal',v:'CONNETQUOT HS',c:'New Gym',note:'Straight after the 5:00 game. He would arrive around 6:10.'},
  {d:1,t:'18:30',who:'Anthony',name:'United 2015/2016 U12',us:'KPSC Futsal United BU12',opp:'Atlantic United SC Revolution 1 BU12',v:'OUR SAVIOR SCHOOL'}];
 const VEN={
  'NEWFIELD HS':['Newfield High School','145 Marshall Dr, Selden NY 11784'],
@@ -99,7 +101,7 @@ const VEN={
  'OAKDALE MIDDLE SCHOOL':['Oakdale-Bohemia Middle School','60 Oakdale-Bohemia Rd, Oakdale NY 11769'],
  'OUR SAVIOR SCHOOL':['Our Savior New American School','140 Mark Tree Rd, Centereach NY 11720'],
  'SELDEN MIDDLE SCHOOL':['Selden Middle School','22 Jefferson Ave, Centereach NY 11720'],
- 'CONNETQUOT':['Connetquot High School',''],
+ 'CONNETQUOT HS':['Connetquot High School',''],
  'PETER':["St. Peter's-by-the-Sea",'']};
 const LIVE='https://raw.githubusercontent.com/clemzino-cmd/kpsc-futsal-data/main/data.json';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,17 +110,21 @@ const tm=x=>x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
 const day=(d,o)=>at(d,'12:00').toLocaleDateString('en-US',o);
 const long={weekday:'long',month:'long',day:'numeric'};
 const dir=a=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a);
-const cap=s=>s.trim().toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
+const cap=s=>s.trim().toLowerCase().replace(/\b\w/g,x=>x.toUpperCase()).replace(/\bHs\b/,'HS');
 const HOUR=36e5;
 let live=null;
 
 // Merge the typed plan with the league's current time, gym and score.
 function rows(){
-  const all=live?Object.values(live.div).flatMap(x=>x.games):[];
-  return PLAN.map(p=>{
-    const r={...p,date:DAYS[p.d],place:VEN[p.v][0],addr:VEN[p.v][1],court:p.c||'',vs:p.opp||p.vs||'',flags:[]};
-    if(live&&p.us){
-      const pair=all.filter(g=>(g[2]===p.us&&g[3]===p.opp)||(g[3]===p.us&&g[2]===p.opp));
+  const yesa=live&&live.yesa?live.yesa.games:[],all=live?Object.values(live.div).flatMap(x=>x.games).concat(yesa):[];
+  const same=(g,p)=>(g[2]===p.us&&g[3]===p.opp)||(g[3]===p.us&&g[2]===p.opp);
+  const extra=yesa.filter(g=>DAYS.includes(g[0])&&!PLAN.some(p=>same(g,p))).map(g=>{
+    const us=/^YESA/.test(g[2])?g[2]:g[3],v=Object.keys(VEN).find(k=>g[4].startsWith(k));
+    return {d:DAYS.indexOf(g[0]),t:g[1],who:YESA_TRAINER,name:us,us,opp:us===g[2]?g[3]:g[2],v,raw:g[4],c:v?cap(g[4].slice(v.length)):'',note:'Added from the league schedule. It was not on the Dec 31 schedule.'}});
+  return [...PLAN,...extra].map(p=>{
+    const r={...p,date:DAYS[p.d],place:p.v?VEN[p.v][0]:cap(p.raw),addr:p.v?VEN[p.v][1]:'',court:p.c||'',vs:p.opp||p.vs||'',flags:[]};
+    if(live&&p.us&&(live.yesa||!p.us.startsWith('YESA'))){
+      const pair=all.filter(g=>same(g,p));
       const g=pair.find(g=>g[0]===r.date)||pair.find(g=>DAYS.includes(g[0]));
       if(!g)r.flags.push('No longer on the league schedule. Check with Danilo');
       else{
@@ -150,13 +156,13 @@ function draw(){
       s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}</div><div><div class="n">${esc(g.name)}</div><div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>${g===next?`<span class="tag">${g.s<=now?'On now':'Up next'}</span>`:''}${flags(g)}</div></div>`).join('')+'</div>'}).join('')}).join('');
   document.getElementById('others').innerHTML=DAYS.map(d=>`<h3>${day(d,long)}</h3>`+R.filter(r=>r.who!==ME&&r.date===d).map(r=>{
     const busy=mine.some(m=>m.s<r.e&&m.e>r.s);
-    return `<div class="r"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div></div></div>`}).join('')).join('')+
+    return `<div class="r"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div></div></div>`}).join('')).join('')+
     IDLE.map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
-  document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+'. YESA training, GU11 and GU14 are not checked against the league.':"Couldn't check the league for changes just now.";
+  document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+(live.yesa?'. YESA games last checked '+new Date(live.yesa.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. YESA Training is not a league game, so it is not checked.':"Couldn't check the league for changes just now.";
 }
 async function refresh(){
   try{const r=await fetch(LIVE,{cache:'no-cache'});if(!r.ok)return;const d=await r.json();
-    const gs=Object.values(d.div).flatMap(x=>x.games);
+    const gs=Object.values(d.div).flatMap(x=>x.games).concat(d.yesa?d.yesa.games:[]);
     if(isNaN(Date.parse(d.checked))||!gs.length||!gs.every(g=>/^\d{4}-\d\d-\d\d$/.test(g[0])&&/^\d\d:\d\d$/.test(g[1])&&typeof g[4]==='string'))return;
     live=d}catch(e){}
   draw();

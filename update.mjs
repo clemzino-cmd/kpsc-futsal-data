@@ -8,6 +8,10 @@ const OURS = { 'GU8':['KPSC Futsal Spirit White GU8','KPSC Futsal Spirit Maroon 
   'GU10 Blue':['KPSC Futsal Spirit Maroon GU10'], 'GU12 Blue':['KPSC Futsal Spirit GU12'], 'GU13 Blue':['KPSC Futsal Spirit'],
   'BU7':['KPSC Futsal United BU7'], 'BU09 RED':['KPSC Futsal United BU9'], 'BU12 WHITE':['KPSC Futsal United White BU12'], 'BU12 RED':['KPSC Futsal United BU12'] };
 
+// YESA games, used only by the trainer page. They are saved under "yesa", apart from the divisions the parents' page reads.
+const YESA_DIVS = { 'GU11 Red':53713, 'GU14':53722, 'GHS':53725 };            // read only for YESA
+const YESA_TEAMS = { 'GU11 Red':'YESA GU11', 'GU12 Blue':'YESA GU12', 'GU13 Blue':'YESA GU13', 'GU14':'YESA GU14', 'GHS':'YESA Wolves GU17' };
+
 export function parseRow(c) { // c = the 10 visible cells of one schedule row
   const d = c[1].match(/^(\d\d)\/(\d\d)\/(\d{4})$/), t = c[2].match(/^(\d{1,2}):(\d\d)\s*([AP])M$/i);
   if (!d || !t || !c[5] || !c[8]) return null; // no date or time yet
@@ -32,7 +36,7 @@ async function readDivision(ctx, name, id) {
   const games = rows.filter(r => r.length >= 10).map(parseRow).filter(Boolean);
   // games still marked TBD are left off the schedule, but their teams still belong in the table
   const teams = [...new Set(rows.filter(r => r.length >= 10).flatMap(r => [r[5], r[8]]))].filter(t => t && t !== 'TBD').sort();
-  for (const t of OURS[name]) if (!teams.includes(t)) throw new Error(`${name}: "${t}" is not on the league page`);
+  for (const t of OURS[name] || [YESA_TEAMS[name]]) if (!teams.includes(t)) throw new Error(`${name}: "${t}" is not on the league page`);
   if (!games.length) throw new Error(`${name}: no games on the league page`); // never wipe the schedule
   games.sort((a, b) => (a[0] + a[1] + a[2]).localeCompare(b[0] + b[1] + b[2]));
   return { teams, games };
@@ -46,9 +50,20 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
       await Promise.all(names.slice(i, i + 3).map(async n => { out[n] = await readDivision(ctx, n, DIVS[n]); }));
     const div = Object.fromEntries(names.map(n => [n, out[n]]));
     const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null;
-    const changed = !old || JSON.stringify(old.div) !== JSON.stringify(div);
+    // A problem reading YESA must not stop the KPSC update, so the last good YESA copy is kept instead.
+    let yesa = old?.yesa;
+    try {
+      const more = Object.fromEntries(await Promise.all(Object.keys(YESA_DIVS).map(async n => [n, await readDivision(ctx, n, YESA_DIVS[n])])));
+      const games = Object.entries(YESA_TEAMS).flatMap(([n, t]) => {
+        const d = more[n] || div[n];
+        if (!d.teams.includes(t)) throw new Error(`${n}: "${t}" is not on the league page`);
+        return d.games.filter(g => g[2] === t || g[3] === t);
+      });
+      yesa = { checked: new Date().toISOString(), games };
+    } catch (e) { console.log('::warning::YESA games not updated: ' + e.message); }
+    const changed = !old || JSON.stringify([old.div, old.yesa?.games]) !== JSON.stringify([div, yesa?.games]);
     // "checked" moves on every run, so the site can say how fresh it is
-    fs.writeFileSync(OUT, JSON.stringify({ checked: new Date().toISOString(), div }));
+    fs.writeFileSync(OUT, JSON.stringify({ checked: new Date().toISOString(), div, yesa }));
     console.log(changed ? 'schedule or scores changed' : 'no changes', names.reduce((a, n) => a + div[n].games.length, 0), 'games');
   } finally { await browser.close(); }
 }
