@@ -67,7 +67,7 @@ footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
     <div id="others"></div>
   </section>
 </main>
-<footer>Trainer assignments are from the Dec 31 schedule. End times assume one-hour games. <span id="fresh"></span></footer>
+<footer>Trainer assignments are from the Dec 31 schedule, with all YESA under Danilo. End times assume one-hour games. <span id="fresh"></span></footer>
 <script>
 {
 // To reuse this page for another trainer or weekend: change ME, DAYS and PLAN.
@@ -80,8 +80,8 @@ const YESA_TRAINER='Danilo';
 // Rows without us/opp (YESA Training) are not league games and stay as typed here.
 // YESA league games on DAYS that are missing from PLAN are added by themselves, under YESA_TRAINER.
 const PLAN=[
- {d:0,t:'14:00',end:'19:00',who:null,name:'YESA Training',v:'PETER',note:"No trainer is listed. If it's Danilo, it overlaps his 6:00 PM game."},
- {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL'},
+ {d:0,t:'14:00',end:'19:00',who:'Danilo',name:'YESA Training',v:'PETER',note:'Conflict: runs until 7:00, and his Spirit 2015 U12 game starts at 6:00 at Oakdale.'},
+ {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL',note:"Conflict: he's at YESA Training until 7:00."},
  {d:0,t:'20:00',who:'Danilo',name:'YESA GU12',us:'YESA GU12',opp:'Long Island Futsal Academy GU12',v:'OAKDALE MIDDLE SCHOOL'},
  {d:1,t:'08:00',who:'Danilo',name:'Spirit 2014 U13',us:'KPSC Futsal Spirit',opp:'YESA GU13',v:'NEWFIELD HS',c:'New Gym',note:'Danilo is listed for both teams in this game.'},
  {d:1,t:'09:00',who:'Anthony',name:'Spirit 2019 U8 White',us:'KPSC Futsal Spirit White GU8',opp:'Sachem Slammers Academy GU8',v:'NEWFIELD HS',c:'Upper Gym'},
