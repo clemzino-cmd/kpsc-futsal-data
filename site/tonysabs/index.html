@@ -52,7 +52,8 @@ main{padding:24px 16px 32px}
 .r .who{text-align:right;font-weight:600}
 .r .free{font-size:13px;font-weight:600;color:var(--free)}
 .r .busy{font-size:13px;font-weight:400;color:var(--mute)}
-.warn{background:var(--warn);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
+.r.y,.r.y .who{color:var(--mute)}
+.warn{color:var(--ink);background:var(--warn);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
 footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -63,7 +64,7 @@ footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
   <div id="mine"></div>
   <section class="others">
     <h2>Other trainers, if coverage is needed</h2>
-    <p class="sum">"You're free" means you have no game at that time. It doesn't count travel.</p>
+    <p class="sum">"You're free" means you have no game at that time. It doesn't count travel. YESA is Danilo's own schedule. It's here only to spot conflicts with KPSC games and doesn't need coverage.</p>
     <div id="others"></div>
   </section>
 </main>
@@ -80,8 +81,8 @@ const YESA_TRAINER='Danilo';
 // Rows without us/opp (YESA Training) are not league games and stay as typed here.
 // YESA league games on DAYS that are missing from PLAN are added by themselves, under YESA_TRAINER.
 const PLAN=[
- {d:0,t:'14:00',end:'19:00',who:'Danilo',name:'YESA Training',v:'PETER',note:'Conflict: runs until 7:00, and his Spirit 2015 U12 game starts at 6:00 at Oakdale.'},
- {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL',note:"Conflict: he's at YESA Training until 7:00."},
+ {d:0,t:'14:00',end:'19:00',who:'Danilo',name:'YESA Training',v:'PETER',note:'Overlaps his 6:00 PM KPSC game at Oakdale.'},
+ {d:0,t:'18:00',who:'Danilo',name:'Spirit 2015 U12',us:'KPSC Futsal Spirit GU12',opp:'Atlantic United Sparks I GU12',v:'OAKDALE MIDDLE SCHOOL',note:'Danilo is doing this game. It overlaps YESA Training, which runs until 7:00.'},
  {d:0,t:'20:00',who:'Danilo',name:'YESA GU12',us:'YESA GU12',opp:'Long Island Futsal Academy GU12',v:'OAKDALE MIDDLE SCHOOL'},
  {d:1,t:'08:00',who:'Danilo',name:'Spirit 2014 U13',us:'KPSC Futsal Spirit',opp:'YESA GU13',v:'NEWFIELD HS',c:'New Gym',note:'Danilo is listed for both teams in this game.'},
  {d:1,t:'09:00',who:'Anthony',name:'Spirit 2019 U8 White',us:'KPSC Futsal Spirit White GU8',opp:'Sachem Slammers Academy GU8',v:'NEWFIELD HS',c:'Upper Gym'},
@@ -92,8 +93,8 @@ const PLAN=[
  {d:1,t:'15:00',who:'Anthony',name:'Spirit 2017 U10 Maroon',us:'KPSC Futsal Spirit Maroon GU10',opp:'Baymen Ripcurl GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
  {d:1,t:'16:00',who:'Anthony',name:'Spirit 2017 U10 White',us:'KPSC Futsal Spirit White GU10',opp:'FC South Bay I GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
  {d:1,t:'16:00',who:'Danilo',name:'United 2017/2018 U9',us:'KPSC Futsal United BU9',opp:'Sachem Team #3 BU9',v:'SELDEN MIDDLE SCHOOL',note:"Conflict: ends at 5:00, when his YESA game starts at Ronkonkoma, 15 to 20 minutes away."},
- {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',us:'YESA GU11',opp:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:"Conflict: he's at Selden until 5:00."},
- {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',us:'YESA GU14',opp:'Sound Beach Arsenal',v:'CONNETQUOT HS',c:'New Gym',note:'Straight after the 5:00 game. He would arrive around 6:10.'},
+ {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',us:'YESA GU11',opp:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:'Starts just as his KPSC game at Selden ends.'},
+ {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',us:'YESA GU14',opp:'Sound Beach Arsenal',v:'CONNETQUOT HS',c:'New Gym'},
  {d:1,t:'18:30',who:'Anthony',name:'United 2015/2016 U12',us:'KPSC Futsal United BU12',opp:'Atlantic United SC Revolution 1 BU12',v:'OUR SAVIOR SCHOOL'}];
 const VEN={
  'NEWFIELD HS':['Newfield High School','145 Marshall Dr, Selden NY 11784'],
@@ -155,8 +156,8 @@ function draw(){
       `<div class="stop"><div class="top"><div><h3>${esc(loc(f))}</h3><p class="addr">${esc(f.addr)}</p></div>${f.addr?`<a class="btn" href="${esc(dir(f.addr))}" aria-label="Directions to ${esc(f.place)}">Directions</a>`:''}</div>`+
       s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}</div><div><div class="n">${esc(g.name)}</div><div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>${g===next?`<span class="tag">${g.s<=now?'On now':'Up next'}</span>`:''}${flags(g)}</div></div>`).join('')+'</div>'}).join('')}).join('');
   document.getElementById('others').innerHTML=DAYS.map(d=>`<h3>${day(d,long)}</h3>`+R.filter(r=>r.who!==ME&&r.date===d).map(r=>{
-    const busy=mine.some(m=>m.s<r.e&&m.e>r.s);
-    return `<div class="r"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div></div></div>`}).join('')).join('')+
+    const yesa=/^YESA/.test(r.name),busy=mine.some(m=>m.s<r.e&&m.e>r.s);
+    return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div>`}</div></div>`}).join('')).join('')+
     IDLE.map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
   document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+(live.yesa?'. YESA games last checked '+new Date(live.yesa.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. YESA Training is not a league game, so it is not checked.':"Couldn't check the league for changes just now.";
 }
