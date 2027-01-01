@@ -12,6 +12,7 @@ header{background:linear-gradient(90deg,#6b1d30,#0d1a44);color:#fff;padding:22px
 .hd{display:flex;gap:14px;align-items:center}
 .hd img{flex:none}
 .all{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;padding:8px 14px;border:1px solid #ffffff80;border-radius:12px;color:#fff;font-weight:600;font-size:15px;text-align:center;text-decoration:none}
+.all+.all{margin-top:10px}
 header>div,main,footer{max-width:680px;margin:0 auto}
 header>div{max-width:648px}
 header h1{text-wrap:balance;font-size:clamp(25px,7vw,34px);font-weight:800}
