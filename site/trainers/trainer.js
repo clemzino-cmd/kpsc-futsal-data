@@ -38,12 +38,12 @@ const ADDED='Added from the league schedule. It was not on the Dec 31 schedule.'
 const LIVE='https://raw.githubusercontent.com/clemzino-cmd/kpsc-futsal-data/main/data.json';
 
 const shell=()=>{document.body.innerHTML=`<header><div class="hd"><img src="/trainers/crest.png" width="76" height="72" alt="Kings Park Soccer Club"><div><h1>Coach ${esc(ME)}'s Weekend Schedule</h1><p id="range"></p></div></div>
-<nav aria-label="Other pages"><a href="/">Schedules &amp; standings</a><a href="/rosters">Team rosters</a></nav></header>
+<nav aria-label="Other pages"><a href="/">Schedules &amp; Standings</a><a href="/rosters">Team Rosters</a></nav></header>
 <main>
   <div id="mine"></div>
   <section class="others">
-    <h2>Other trainers, if coverage is needed</h2>
-    <p class="sum">"You're free" means you have nothing at that time. It doesn't count travel.${ME===YESA_TRAINER?'':" YESA is Danilo's own schedule. It's here only to spot conflicts with KPSC games and doesn't need coverage."}</p>
+    <h2>Other Trainers, If Coverage Is Needed</h2>
+    <p class="sum">"You're Free" means you have nothing at that time. It doesn't count travel.${ME===YESA_TRAINER?'':" YESA is Danilo's own schedule. It's here only to spot conflicts with KPSC games and doesn't need coverage."}</p>
     <div id="others"></div>
   </section>
 </main>
@@ -87,14 +87,14 @@ const flags=r=>r.flags.map(f=>`<div><span class="tag">${esc(f)}</span></div>`).j
 const loc=r=>r.place+(r.court?', '+r.court:'');
 const drive=(a,b)=>{const k=v=>Object.keys(SHORT).find(x=>SHORT[x]===v),x=k(a.v),y=k(b.v);return x&&y&&x!==y?DRIVE[x+y]||DRIVE[y+x]:0};
 const trip=(a,b)=>{const m=drive(a,b);if(!m)return'';const spare=(b.s-a.e)/6e4;
-  return `<div class="trip"><b>About ${m} min drive</b> to ${esc(b.place)}${spare<m?' <span class="tag">Not enough time</span>':''}</div>`};
+  return `<div class="trip"><b>About ${m} min drive</b> to ${esc(b.place)}${spare<m?' <span class="tag">Not Enough Time</span>':''}</div>`};
 const count=gs=>{const y=gs.filter(isYesa).length,k=gs.length-y;return y?(k?many(k,'KPSC game')+' and ':'')+many(y,'YESA event'):many(k,'game')};
 const gap=(a,b)=>`<div class="gap">Free ${tm(a.e)} to ${tm(b.s)}</div>`;
 
 function draw(){
   const R=rows(),mine=R.filter(r=>r.who===ME),now=Date.now(),next=mine.find(r=>r.e>now);
   document.getElementById('range').textContent=DAYS.map(d=>day(d,{weekday:'long',month:'short',day:'numeric'})).join(' and ');
-  document.getElementById('mine').innerHTML=!mine.length?'<h2 class="day">This weekend</h2><p class="off">You have no games this weekend.</p>':DAYS.map(d=>{
+  document.getElementById('mine').innerHTML=!mine.length?'<h2 class="day">This Weekend</h2><p class="off">You have no games this weekend.</p>':DAYS.map(d=>{
     const gs=mine.filter(r=>r.date===d),head=`<h2 class="day">${day(d,long)}</h2>`;
     if(!gs.length)return head+'<p class="off">No games for you.</p>';
     const stops=[];
@@ -103,10 +103,10 @@ function draw(){
     stops.map((s,i)=>{const prev=i&&stops[i-1][stops[i-1].length-1],f=s[0];
       return (prev?`<div class="gap">${trip(prev,f)}${f.s>prev.e?`Free ${tm(prev.e)} to ${tm(f.s)}`:prev.e>f.s?'These two overlap':'No break before the next one'}</div>`:'')+
       `<div class="stop"><div class="top"><div><h3>${esc(loc(f))}</h3><p class="addr">${esc(f.addr)}</p></div>${f.addr?`<a class="btn" href="${esc(dir(f.addr))}" aria-label="Directions to ${esc(f.place)}">Directions</a>`:''}</div>`+
-      s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}${g.end?`<div class="to">to ${tm(g.e)}</div>`:''}</div><div><div class="n">${esc(g.name)}</div>${g.vs?`<div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>`:''}${g===next?`<span class="tag">${g.s<=now?'On now':'Up next'}</span>`:''}${flags(g)}${g.mine&&!g.flags.length?`<div class="warn">${esc(g.mine)}</div>`:''}</div></div>`).join('')+'</div>'}).join('')}).join('');
+      s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}${g.end?`<div class="to">to ${tm(g.e)}</div>`:''}</div><div><div class="n">${esc(g.name)}</div>${g.vs?`<div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>`:''}${g===next?`<span class="tag">${g.s<=now?'On Now':'Up Next'}</span>`:''}${flags(g)}${g.mine&&!g.flags.length?`<div class="warn">${esc(g.mine)}</div>`:''}</div></div>`).join('')+'</div>'}).join('')}).join('');
   document.getElementById('others').innerHTML=DAYS.map(d=>`<h3>${day(d,long)}</h3>`+(R.filter(r=>r.who!==ME&&r.date===d).map(r=>{
     const nx=R.filter(x=>x.who===r.who&&x.date===r.date&&x!==r&&x.s>=r.s)[0],m=nx?drive(r,nx):0,yesa=isYesa(r),busy=mine.some(m=>m.s<r.e&&m.e>r.s);
-    return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}${m?`<div class="w">Next: ${tm(nx.s)} at ${esc(nx.place)}, about ${m} min drive</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div>`}</div></div>`}).join('')||'<p class="w">Nothing listed.</p>')).join('')+
+    return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}${m?`<div class="w">Next: ${tm(nx.s)} at ${esc(nx.place)}, about ${m} min drive</div>`:''}</div><div class="who">${esc(r.who||'Not Listed')}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You Have a Game':"You're Free"}</div>`}</div></div>`}).join('')||'<p class="w">Nothing listed.</p>')).join('')+
     TRAINERS.filter(n=>n!==ME&&!R.some(r=>r.who===n)).map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
   document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+(live.yesa?'. YESA games last checked '+new Date(live.yesa.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. YESA Training is not a league game, so it is not checked.':"Couldn't check the league for changes just now.";
 }
