@@ -11,10 +11,12 @@ a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 header{background:linear-gradient(90deg,#6b1d30,#0d1a44);color:#fff;padding:22px 16px 18px;border-bottom:4px solid var(--gold)}
 .hd{display:flex;gap:14px;align-items:center}
 .hd img{flex:none}
-.all{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;padding:8px 14px;border:1px solid #ffffff80;border-radius:12px;color:#fff;font-weight:600;font-size:15px;text-align:center;text-decoration:none}
-.all+.all{margin-top:10px}
-header>div,main,footer{max-width:680px;margin:0 auto}
-header>div{max-width:648px}
+nav{display:flex;flex-wrap:wrap;gap:0 24px;border-top:1px solid #ffffff38}
+nav a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+header>div,nav,main,footer{max-width:680px;margin:0 auto}
+header>div,nav{max-width:648px}
+header nav{margin-top:14px;margin-bottom:-14px}
 header h1{text-wrap:balance;font-size:clamp(25px,7vw,34px);font-weight:800}
 header p{margin-top:4px;opacity:.9}
 main{padding:24px 16px 32px}
