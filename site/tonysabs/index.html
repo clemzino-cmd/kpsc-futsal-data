@@ -41,6 +41,8 @@ main{padding:24px 16px 32px}
 .g .n{font-weight:700;font-size:17px;line-height:1.3}
 .g .o{font-size:15px;opacity:.9}
 .gap{padding:10px 16px;font-size:15px;color:var(--mute);border-left:3px dotted var(--mute);margin:6px 0 6px 20px}
+.trip{color:var(--ink)}
+.trip .tag{margin:0 0 0 4px}
 .stop .gap{color:#fff;opacity:.85;border-color:#ffffff90;margin:12px 0 0;padding:2px 12px}
 .tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.3;padding:3px 8px;border-radius:6px;background:var(--gold);color:#2a1a00;margin-top:4px}
 .others{margin-top:44px;border-top:1px solid var(--line);padding-top:26px}
@@ -68,7 +70,7 @@ footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
     <div id="others"></div>
   </section>
 </main>
-<footer>Trainer assignments are from the Dec 31 schedule, with all YESA under Danilo. End times assume one-hour games. <span id="fresh"></span></footer>
+<footer>Trainer assignments are from the Dec 31 schedule, with all YESA under Danilo. End times assume one-hour games. Drive times are estimates without traffic. <span id="fresh"></span></footer>
 <script>
 {
 // To reuse this page for another trainer or weekend: change ME, DAYS and PLAN.
@@ -92,7 +94,7 @@ const PLAN=[
  {d:1,t:'15:00',who:'Danilo',name:'United 2020/2021 U7',us:'KPSC Futsal United BU7',opp:'West Islip Futsal BU7',v:'NEWFIELD HS',c:'Upper Gym',note:'Ends at 4:00, when his next game starts at Selden.'},
  {d:1,t:'15:00',who:'Anthony',name:'Spirit 2017 U10 Maroon',us:'KPSC Futsal Spirit Maroon GU10',opp:'Baymen Ripcurl GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
  {d:1,t:'16:00',who:'Anthony',name:'Spirit 2017 U10 White',us:'KPSC Futsal Spirit White GU10',opp:'FC South Bay I GU10',v:'RONKONKOMA MIDDLE SCHOOL'},
- {d:1,t:'16:00',who:'Danilo',name:'United 2017/2018 U9',us:'KPSC Futsal United BU9',opp:'Sachem Team #3 BU9',v:'SELDEN MIDDLE SCHOOL',note:"Conflict: ends at 5:00, when his YESA game starts at Ronkonkoma, 15 to 20 minutes away."},
+ {d:1,t:'16:00',who:'Danilo',name:'United 2017/2018 U9',us:'KPSC Futsal United BU9',opp:'Sachem Team #3 BU9',v:'SELDEN MIDDLE SCHOOL',note:"Conflict: ends at 5:00, when his YESA game starts at Ronkonkoma."},
  {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',us:'YESA GU11',opp:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:'Starts just as his KPSC game at Selden ends.'},
  {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',us:'YESA GU14',opp:'Sound Beach Arsenal',v:'CONNETQUOT HS',c:'New Gym'},
  {d:1,t:'18:30',who:'Anthony',name:'United 2015/2016 U12',us:'KPSC Futsal United BU12',opp:'Atlantic United SC Revolution 1 BU12',v:'OUR SAVIOR SCHOOL'}];
@@ -104,6 +106,9 @@ const VEN={
  'SELDEN MIDDLE SCHOOL':['Selden Middle School','22 Jefferson Ave, Centereach NY 11720'],
  'CONNETQUOT HS':['Connetquot High School',''],
  'PETER':["St. Peter's-by-the-Sea",'']};
+// Estimated driving minutes between buildings, no traffic, rounded to 5. Worked out from Overture Maps road data, Jan 2027.
+const SHORT={N:'NEWFIELD HS',S:'SELDEN MIDDLE SCHOOL',R:'RONKONKOMA MIDDLE SCHOOL',O:'OAKDALE MIDDLE SCHOOL',V:'OUR SAVIOR SCHOOL',C:'CONNETQUOT HS',P:'PETER'};
+const DRIVE={NS:5,NR:20,NO:25,NV:10,NC:25,NP:40,SR:20,SO:25,SV:10,SC:25,SP:40,RO:15,RV:20,RC:5,RP:30,OV:25,OC:10,OP:20,VC:25,VP:40,CP:30};
 const LIVE='https://raw.githubusercontent.com/clemzino-cmd/kpsc-futsal-data/main/data.json';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const at=(d,t)=>new Date(d+'T'+t+':00');
@@ -131,7 +136,7 @@ function rows(){
       else{
         if(g[0]!==r.date||g[1]!==r.t){r.flags.push('Time changed by the league, was '+tm(at(r.date,r.t)));r.date=g[0];r.t=g[1]}
         const k=Object.keys(VEN).find(k=>g[4].startsWith(k)),court=k?cap(g[4].slice(k.length)):'';
-        if(k!==p.v||court!==r.court){r.flags.push('Gym changed by the league');r.place=k?VEN[k][0]:cap(g[4]);r.addr=k?VEN[k][1]:'';r.court=court}
+        if(k!==p.v||court!==r.court){r.v=k;r.flags.push('Gym changed by the league');r.place=k?VEN[k][0]:cap(g[4]);r.addr=k?VEN[k][1]:'';r.court=court}
         if(g[5]!=null&&g[6]!=null)r.score=g[2]===p.us?g[5]+'–'+g[6]:g[6]+'–'+g[5];
       }
     }
@@ -140,6 +145,9 @@ function rows(){
 }
 const flags=r=>r.flags.map(f=>`<div><span class="tag">${esc(f)}</span></div>`).join('');
 const loc=r=>r.place+(r.court?', '+r.court:'');
+const drive=(a,b)=>{const k=v=>Object.keys(SHORT).find(x=>SHORT[x]===v),x=k(a.v),y=k(b.v);return x&&y&&x!==y?DRIVE[x+y]||DRIVE[y+x]:0};
+const trip=(a,b)=>{const m=drive(a,b);if(!m)return'';const spare=(b.s-a.e)/6e4;
+  return `<div class="trip"><b>About ${m} min drive</b> to ${esc(b.place)}${spare<m?' <span class="tag">Not enough time</span>':''}</div>`};
 const gap=(a,b)=>`<div class="gap">Free ${tm(a.e)} to ${tm(b.s)}</div>`;
 
 function draw(){
@@ -152,12 +160,12 @@ function draw(){
     for(const g of gs){const s=stops[stops.length-1];s&&loc(s[0])===loc(g)?s.push(g):stops.push([g])}
     return head+`<p class="sum">${gs.length} ${gs.length===1?'game':'games'} at ${stops.length} ${stops.length===1?'gym':'gyms'}, ${tm(gs[0].s)} to about ${tm(gs[gs.length-1].e)}</p>`+
     stops.map((s,i)=>{const prev=i&&stops[i-1][stops[i-1].length-1],f=s[0];
-      return (prev&&f.s>prev.e?gap(prev,f):prev?'<div class="gap">No break before the next gym</div>':'')+
+      return (prev?`<div class="gap">${trip(prev,f)}${f.s>prev.e?`Free ${tm(prev.e)} to ${tm(f.s)}`:'No break before the next gym'}</div>`:'')+
       `<div class="stop"><div class="top"><div><h3>${esc(loc(f))}</h3><p class="addr">${esc(f.addr)}</p></div>${f.addr?`<a class="btn" href="${esc(dir(f.addr))}" aria-label="Directions to ${esc(f.place)}">Directions</a>`:''}</div>`+
       s.map((g,j)=>(j&&g.s>s[j-1].e?gap(s[j-1],g):'')+`<div class="g"><div class="t">${tm(g.s)}</div><div><div class="n">${esc(g.name)}</div><div class="o">vs ${esc(g.vs)}${g.score?` · <b>Final ${g.score}</b>`:''}</div>${g===next?`<span class="tag">${g.s<=now?'On now':'Up next'}</span>`:''}${flags(g)}</div></div>`).join('')+'</div>'}).join('')}).join('');
   document.getElementById('others').innerHTML=DAYS.map(d=>`<h3>${day(d,long)}</h3>`+R.filter(r=>r.who!==ME&&r.date===d).map(r=>{
-    const yesa=/^YESA/.test(r.name),busy=mine.some(m=>m.s<r.e&&m.e>r.s);
-    return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div>`}</div></div>`}).join('')).join('')+
+    const nx=R.filter(x=>x.who===r.who&&x.date===r.date&&x!==r&&x.s>=r.s)[0],m=nx?drive(r,nx):0,yesa=/^YESA/.test(r.name),busy=mine.some(m=>m.s<r.e&&m.e>r.s);
+    return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&!r.flags.length?`<div class="warn">${esc(r.note)}</div>`:''}${m?`<div class="w">Next: ${tm(nx.s)} at ${esc(nx.place)}, about ${m} min drive</div>`:''}</div><div class="who">${esc(r.who||'Not listed')}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You have a game':"You're free"}</div>`}</div></div>`}).join('')).join('')+
     IDLE.map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
   document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+(live.yesa?'. YESA games last checked '+new Date(live.yesa.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. YESA Training is not a league game, so it is not checked.':"Couldn't check the league for changes just now.";
 }
