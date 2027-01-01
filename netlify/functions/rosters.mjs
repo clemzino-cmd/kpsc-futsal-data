@@ -87,7 +87,7 @@ const list = async role => {
   const info = await Promise.all(TEAMS.map(([id]) => s.getMetadata(id)));
   const rows = TEAMS.map(([id, name], i) => {
     const on = info[i] && new Date(info[i].metadata.added);
-    return `<div class="r"><div><b>${name}</b><div class="w">${on ? 'Updated ' + on.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) : 'No roster added yet'}</div></div>${on ? `<a class="open" href="/rosters/pdf/${id}" aria-label="Open roster, ${name}">Open PDF</a>` : '<span></span>'}${edit
+    return `<div class="r"><div><b>${name}</b><div class="w">${on ? 'Updated ' + on.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' }) : 'No roster added yet'}</div></div>${on ? `<a class="open" href="/rosters/pdf/${id}" target="_blank" rel="noopener" aria-label="Open roster, ${name}">Open PDF</a>` : '<span></span>'}${edit
       ? `<form class="manage" data-team="${id}"><input type="file" accept="application/pdf,.pdf" aria-label="Roster PDF for ${name}" required><button>${on ? 'Replace' : 'Add'}</button>${on ? '<button type="button" class="plain" data-remove>Remove</button>' : ''}<span class="w" role="status"></span></form>` : ''}</div>`;
   }).join('');
   return page(`${edit ? '<p class="off">You\'re signed in as the manager. Choose a PDF for a team, then press Add. Trainers see only the Open PDF buttons.</p>' : ''}${rows}
