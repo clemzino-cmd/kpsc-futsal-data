@@ -38,7 +38,7 @@ const ADDED='Added from the league schedule. It was not on the Dec 31 schedule.'
 const LIVE='https://raw.githubusercontent.com/clemzino-cmd/kpsc-futsal-data/main/data.json';
 
 const shell=()=>{document.body.innerHTML=`<header><div class="hd"><img src="/trainers/crest.png" width="76" height="72" alt="Kings Park Soccer Club"><div><h1>Coach ${esc(ME)}'s Weekend Schedule</h1><p id="range"></p></div></div>
-<nav aria-label="Other pages"><a href="/">Schedules &amp; Standings</a><a href="/rosters">Team Rosters</a></nav></header>
+<nav aria-label="Other pages"><a href="/" target="_blank" rel="noopener">Schedules &amp; Standings</a><a href="/rosters" target="_blank" rel="noopener">Team Rosters</a></nav></header>
 <main>
   <div id="mine"></div>
   <section class="others">
