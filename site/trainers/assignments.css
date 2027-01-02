@@ -1,0 +1,43 @@
+header>div,main{max-width:1040px}
+header>div{max-width:1008px}
+button{font:700 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--gold);color:#2a1a00;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.plain{background:none;color:var(--link);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.w,.sub{font-size:14px;color:var(--mute)}
+.signin{max-width:420px}
+.signin label{font-weight:600}
+.signin .warn{margin:0 0 14px}
+.signin input:not([type=hidden]){width:100%;min-height:48px;font-size:17px;padding:0 14px;border:1px solid var(--mute);border-radius:12px;background:var(--bg);color:var(--ink);margin:10px 0 12px}
+.signin button{width:100%;min-height:48px}
+.out{margin-top:28px}
+.bar{background:var(--card);border-radius:16px;padding:16px;margin-bottom:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.count{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;margin-bottom:8px}
+.key{background:#fff07a;color:#3a3000;border:1px solid #d6bd2c;border-radius:5px;padding:0 10px;font-weight:600}
+.band{background:#1f3a5f;color:#fff;font-size:19px;padding:12px 14px;border-radius:6px;margin:24px 0 8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th,td{text-align:left;vertical-align:top;border:1px solid var(--line);padding:10px 12px}
+th{background:var(--card);font-size:14px}
+th:nth-child(1){width:156px}th:nth-child(3){width:23%}th:nth-child(4){width:35%}
+.name{font-weight:600}
+.yesa{font-style:italic;color:var(--mute)}
+.yesa .name{font-weight:400}
+.hit{background:#fff07a;color:#241d00;--mute:#574b12;--ink:#241d00}
+.issue{font-size:14px;line-height:1.4;margin-top:6px}
+.sub{margin-top:3px}
+select,.when input{font:600 16px/1.2 Inter,system-ui,sans-serif;min-height:44px;border:1px solid #857b80;border-radius:10px;background:light-dark(#fff,#1c1619);color:light-dark(#17121a,#f2eef0);padding:0 8px}
+select{width:100%;max-width:230px}
+.when label{display:block;font-size:13px;font-style:normal}
+.when label+label{margin-top:6px}
+.when input{width:100%;font-size:14px;padding:0 4px}
+.foot{margin-top:18px}
+@media(max-width:640px){
+  table,tbody{display:block}
+  thead{display:none}
+  tr{display:grid;grid-template-columns:118px minmax(0,1fr);gap:4px 12px;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+  td{display:block;border:0;padding:0}
+  td:nth-child(n+3){grid-column:2}
+  .when{grid-row:1/4}
+  select{max-width:none;margin-top:4px}
+}

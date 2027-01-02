@@ -10,6 +10,15 @@ The page itself is `site/index.html`. Netlify publishes it when it changes. The 
 
 To hide the moving scores ticker, change `SHOW_TICKER=true` to `SHOW_TICKER=false` in `site/index.html`.
 
+## Trainer assignments
+
+`/assignments` is where the manager sets who takes each game. It opens with the manager password (`ROSTER_MANAGER_PASSWORD`, below). No page links to it.
+
+- Each weekend from Jan 9, 2027 starts from the default trainers in `TEAMS`, in `site/trainers/logistics.js`. A change made on the page counts for that weekend only. YESA is always Danilo.
+- YESA Training is added on the Saturdays in `TRAINING_DATES`, in the same file. That file also holds the gyms and drive times, so add a new gym there.
+- Drafts and published weekends are in Netlify Blobs. Publishing needs no deploy: the trainer pages read `/trainer-schedule`, which anyone with the address can open, and show the weekend that is on now or next.
+- Jan 2-3 was set by hand and is typed in `site/trainers/trainer.js`.
+
 ## Team rosters
 
 `/rosters` opens the team roster PDFs with a password. The trainer pages link to it; the parents' page doesn't. **Never put a roster, a player's name or a password in this repository, which is public.**

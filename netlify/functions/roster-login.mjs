@@ -7,20 +7,22 @@ const TRIES = 10, WAIT = 15 * 60e3;
 
 export default async (req, context) => {
   if (req.method !== 'POST' || !sameSite(req)) return redirect('/rosters');
+  const form = await req.formData().catch(() => null);
+  // Trainer Assignments uses this sign-in too, but only the manager password opens it.
+  const assign = form?.get('page') === 'assignments', home = assign ? '/assignments' : '/rosters';
   const store = getStore({ name: 'roster-logins', consistency: 'strong' });
   const key = createHash('sha256').update(String(context.ip)).digest('hex');
   const last = await store.get(key, { type: 'json' });
   const fails = last && Date.now() - last.at < WAIT ? last.fails : 0;
-  if (fails >= TRIES) return redirect('/rosters?wait=1');
+  if (fails >= TRIES) return redirect(home + '?wait=1');
 
-  const form = await req.formData().catch(() => null);
   const role = roleFor(form && form.get('password'));
-  if (role) {
+  if (assign ? role === 'manager' : role) {
     if (last) await store.delete(key);
-    return redirect('/rosters', sessionCookie(role));
+    return redirect(home, sessionCookie(role, home));
   }
   await store.setJSON(key, { fails: fails + 1, at: Date.now() });
-  return redirect('/rosters?wrong=1');
+  return redirect(home + '?wrong=1');
 };
 
 // Netlify's own limit on top, for floods of requests.

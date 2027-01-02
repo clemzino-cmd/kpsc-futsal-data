@@ -8,7 +8,8 @@ const ROLES = {
   manager: { env: 'ROSTER_MANAGER_PASSWORD', min: 12, age: DAY / 2 },
 };
 const COOKIE = 'kpsc_rosters';
-const ATTRS = 'Path=/rosters; HttpOnly; Secure; SameSite=Lax';
+// Each page keeps its own sign-in, sent only to that page.
+const attrs = path => `Path=${path}; HttpOnly; Secure; SameSite=Lax`;
 
 const password = role => {
   const p = (process.env[ROLES[role].env] || '').trim();
@@ -21,17 +22,17 @@ const same = (a, b) => {
 // Signed with the password itself, so changing a password signs out everyone who used it.
 const sign = (role, exp) => createHmac('sha256', 'kpsc-rosters:' + password(role)).update(`${role}.${exp}`).digest('base64url');
 
-export const ready = () => !!password('trainer');
+export const ready = (role = 'trainer') => !!password(role);
 
 export function roleFor(typed) {
   const t = String(typed || '').trim();
   return ['manager', 'trainer'].find(r => password(r) && same(t, password(r))) || null;
 }
-export function sessionCookie(role) {
+export function sessionCookie(role, path = '/rosters') {
   const exp = Math.floor(Date.now() / 1000) + ROLES[role].age;
-  return `${COOKIE}=${role}.${exp}.${sign(role, exp)}; Max-Age=${ROLES[role].age}; ${ATTRS}`;
+  return `${COOKIE}=${role}.${exp}.${sign(role, exp)}; Max-Age=${ROLES[role].age}; ${attrs(path)}`;
 }
-export const clearCookie = () => `${COOKIE}=; Max-Age=0; ${ATTRS}`;
+export const clearCookie = (path = '/rosters') => `${COOKIE}=; Max-Age=0; ${attrs(path)}`;
 
 export function currentRole(req) {
   const raw = (req.headers.get('cookie') || '').split(/;\s*/).find(c => c.startsWith(COOKIE + '='));

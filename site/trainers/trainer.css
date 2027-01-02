@@ -53,3 +53,8 @@ p.w{color:var(--mute);font-size:14px;margin-top:4px}
 .warn{color:var(--ink);background:var(--warn);border-radius:8px;padding:6px 10px;font-size:14px;margin-top:6px}
 footer{padding:0 16px 32px;font-size:13px;color:var(--mute)}
 .stop+.day{margin-top:32px}
+.weeks{display:flex;gap:8px;flex-wrap:wrap}
+.weeks:not(:empty){margin-bottom:22px}
+.weeks button{font:600 15px/1.2 Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.weeks button[aria-pressed=true]{background:var(--mar);border-color:var(--mar);color:#fff}
+.weeks button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
