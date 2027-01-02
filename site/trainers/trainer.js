@@ -22,14 +22,15 @@ const SET_PLAN=[
  {d:1,t:'17:00',who:'Danilo',name:'YESA GU11',us:'YESA GU11',opp:'TB Elite GU11',v:'RONKONKOMA MIDDLE SCHOOL',note:'Starts just as his KPSC game at Selden ends.'},
  {d:1,t:'18:00',who:'Danilo',name:'YESA GU14',us:'YESA GU14',opp:'Sound Beach Arsenal',v:'CONNETQUOT HS',c:'New Gym'},
  {d:1,t:'18:30',who:'Anthony',name:'United 2015/2016 U12',us:'KPSC Futsal United BU12',opp:'Atlantic United SC Revolution 1 BU12',v:'OUR SAVIOR SCHOOL'}];
+const SHOW_PAST=true; // false hides weekends that are over from the weekend buttons
 const SET={days:SET_DAYS,rows:SET_PLAN};
 let weeks=[SET],week=SET,DAYS=SET_DAYS,PLAN=SET_PLAN,picked=null,planError=false;
 const lastDay=w=>w.days[w.days.length-1];
 // Show the weekend that is on now or next, unless the trainer picked another one.
 function choose(){
-  const up=weeks.filter(w=>lastDay(w)>=today());
-  week=up.find(w=>w.days[0]===picked)||up[0]||weeks[weeks.length-1];DAYS=week.days;PLAN=week.rows;
-  document.getElementById('weeks').innerHTML=up.length>1?up.map(w=>`<button data-week="${w.days[0]}" aria-pressed="${w===week}">${esc(span(w.days))}</button>`).join(''):'';
+  const up=weeks.filter(w=>lastDay(w)>=today()),list=SHOW_PAST?weeks:up;
+  week=list.find(w=>w.days[0]===picked)||up[0]||weeks[weeks.length-1];DAYS=week.days;PLAN=week.rows;
+  document.getElementById('weeks').innerHTML=list.length>1?list.map(w=>`<button data-week="${w.days[0]}" aria-pressed="${w===week}">${esc(span(w.days))}${lastDay(w)<today()?' (Past)':''}</button>`).join(''):'';
 }
 
 const shell=()=>{document.body.innerHTML=`<header><div class="hd"><img src="/trainers/crest.png" width="76" height="72" alt="Kings Park Soccer Club"><div><h1>Coach ${esc(ME)}'s Weekend Schedule</h1><p id="range"></p></div></div>
@@ -97,7 +98,7 @@ function draw(){
     const nx=R.filter(x=>x.who===r.who&&x.date===r.date&&x!==r&&x.s>=(week===SET?r.s:r.e))[0],m=nx&&!r.issues?.some(x=>x.next)?drive(r,nx):0,yesa=isYesa(r),busy=mine.some(m=>m.s<r.e&&m.e>r.s);
     return `<div class="r${yesa?' y':''}"><div class="t">${tm(r.s)}${r.end?`<div class="w">to ${tm(r.e)}</div>`:''}</div><div><b>${esc(r.name)}</b>${r.vs?' vs '+esc(r.vs):''}${r.score?` · <b>Final ${r.score}</b>`:''}<div class="w">${esc(loc(r))}${r.addr?` · <a href="${esc(dir(r.addr))}">Directions</a>`:''}</div>${flags(r)}${r.note&&(week!==SET||!r.flags.length)?`<div class="warn">${esc(r.note)}</div>`:''}${m?`<div class="w">Next: ${tm(nx.s)} at ${esc(nx.place)}, about ${m} min drive</div>`:''}</div><div class="who">${esc(r.who||(week===SET?'Not Listed':'Not Assigned Yet'))}${yesa?'':`<div class="${busy?'busy':'free'}">${busy?'You Have a Game':"You're Free"}</div>`}</div></div>`}).join('')||'<p class="w">Nothing listed.</p>')).join('')+
     TRAINERS.filter(n=>n!==ME&&!R.some(r=>r.who===n)).map(n=>`<p class="off" style="margin-top:22px"><b>${esc(n)}</b> has no games listed this weekend.</p>`).join('');
-  document.getElementById('source').textContent=(week===SET?'Trainer assignments are from the Dec 31 schedule':'Trainer assignments were published '+new Date(week.at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+', with all YESA under Danilo.'+(planError?" Couldn't check for a newer schedule just now.":lastDay(week)<today()?" The next weekend's schedule isn't published yet.":'');
+  document.getElementById('source').textContent=(week===SET?'Trainer assignments are from the Dec 31 schedule':'Trainer assignments were published '+new Date(week.at).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+', with all YESA under Danilo.'+(planError?" Couldn't check for a newer schedule just now.":weeks.every(w=>lastDay(w)<today())?" The next weekend's schedule isn't published yet.":'');
   document.getElementById('fresh').textContent=live?'League times, gyms and scores last checked '+new Date(live.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})+(live.yesa?'. YESA games last checked '+new Date(live.yesa.checked).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'')+'. YESA Training is not a league game, so it is not checked.':"Couldn't check the league for changes just now.";
 }
 async function refresh(){
